@@ -68,6 +68,10 @@ void Channel2::writeRegister(int reg, uint8_t value, bool shouldExtraClock) {
     }
 }
 
+void Channel2::writeLengthOnly(uint8_t value) {
+    lengthCounter = 64 - (value & 0x3F);
+}
+
 uint8_t Channel2::readRegister(int reg) const {
     switch (reg) {
         case 1: return regs[reg] | 0x3F;

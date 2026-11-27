@@ -12,6 +12,7 @@ public:
     void reset() override;
     void writeRegister(int reg, uint8_t value, bool shouldExtraClock) override;
     uint8_t readRegister(int reg) const override;
+    void writeLengthOnly(uint8_t value) override;
 };
 
 

@@ -17,6 +17,8 @@ public:
     void writeRegister(int reg, uint8_t value, bool shouldExtraClock) override;
     uint8_t readRegister(int reg) const override;
 
+    void writeLengthOnly(uint8_t value) override;
+
     void writeWaveRam(uint16_t address, uint8_t value);
     uint8_t readWaveRam(uint16_t address) const;
 

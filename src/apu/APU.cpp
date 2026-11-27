@@ -21,7 +21,42 @@ void APU::reset() {
 }
 
 void APU::writeReg(uint16_t address, uint8_t value) {
-    // Global Registers
+    if (address == 0xFF26) {
+        const bool wasEnabled = (nr52 & 0x80) != 0;
+        const bool enable = (value & 0x80) != 0;
+        if (wasEnabled && !enable) {
+            nr52 = 0;
+
+            nr50 = 0;
+            nr51 = 0;
+
+            for (AudioChannel* ch: audioChannels) {
+                ch->powerOff();
+            }
+        }
+        else if (!wasEnabled && enable) {
+            nr52 = 0x80;
+            frameSequencerStep = 0;
+        }
+        return;
+    }
+
+    if (address >= 0xFF30 && address <= 0xFF3F) {
+        ch3.writeWaveRam(address, value); return;
+    }
+
+    if (!(nr52 & 0x80)) {   
+        switch (address) {
+            case 0xFF11: ch1.writeLengthOnly(value); break;
+            case 0xFF16: ch2.writeLengthOnly(value); break;
+            case 0xFF1B: ch3.writeLengthOnly(value); break;
+            case 0xFF20: ch4.writeLengthOnly(value); break;
+
+            default: break;
+        }
+        return;
+    }
+
     if (address == 0xFF24) {
         nr50 = value;
 
@@ -40,33 +75,6 @@ void APU::writeReg(uint16_t address, uint8_t value) {
             pos <<= 1;
         }
         return;
-    }
-    if (address == 0xFF26) {
-        const bool wasEnabled = (nr52 & 0x80) != 0;
-        const bool enable = (value & 0x80) != 0;
-        if (wasEnabled && !enable) {
-            nr52 = 0;
-
-            nr50 = 0;
-            nr51 = 0;
-
-            for (AudioChannel* ch: audioChannels) {
-                ch->powerOff();
-            }
-        }
-        else if (!wasEnabled && enable) {
-            nr52 = 0x80;
-        }
-        return;
-    }
-
-    if (address >= 0xFF30 && address <= 0xFF3F) {
-        ch3.writeWaveRam(address, value); return;
-    }
-
-    if (!(nr52 & 0x80) && !isLengthRegister(address)) {
-        if (address < 0xFF30 || address > 0xFF3F)
-            return;
     }
 
     // Channel 1

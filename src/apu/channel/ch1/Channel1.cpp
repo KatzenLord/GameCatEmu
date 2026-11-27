@@ -4,6 +4,8 @@
 
 #include "Channel1.h"
 
+#include <iostream>
+
 void Channel1::reset() {
     writeRegister(0, 0x80, false);
     writeRegister(1, 0xBF, false);
@@ -18,15 +20,12 @@ void Channel1::clockSweep() {
     if (sweepTimer > 0)
         sweepTimer--;
 
-    if (sweepPace == 0)
-        return;
-
     if (sweepTimer != 0)
         return;
 
     sweepTimer = (sweepPace == 0) ? 8 : sweepPace;
 
-    if (sweepShift <= 0)
+    if (sweepPace == 0)
         return;
 
     const uint16_t newPeriod = calculateSweepPeriod();
@@ -38,6 +37,9 @@ void Channel1::clockSweep() {
         enabled = false;
         return;
     }
+
+    if (sweepShift == 0)
+        return;
 
     sweepShadowPeriod = newPeriod;
     period = newPeriod;
@@ -119,6 +121,9 @@ void Channel1::writeRegister(int reg, uint8_t value, bool shouldExtraClock) {
                 if (sweepShift != 0) {
                     const uint16_t newPeriod = calculateSweepPeriod();
 
+                    if (sweepDecrease)
+                        sweepNegateUsed = true;
+
                     if (newPeriod > 2047)
                         enabled = false;
                 }
@@ -129,9 +134,13 @@ void Channel1::writeRegister(int reg, uint8_t value, bool shouldExtraClock) {
     }
 }
 
+void Channel1::writeLengthOnly(uint8_t value) {
+    lengthCounter = 64 - (value & 0x3F);
+}
+
 uint8_t Channel1::readRegister(int reg) const {
     switch (reg) {
-        case 0: return regs[reg];
+        case 0: return regs[reg] | 0x80;
         case 1: return regs[reg] | 0x3F;
         case 2: return regs[reg];
         case 4: return regs[reg] | 0xBF;
@@ -157,4 +166,5 @@ void Channel1::powerOff() {
     sweepTimer = 0;
     sweepShadowPeriod = 0;
     sweepEnabled = false;
+    sweepNegateUsed = false;
 }

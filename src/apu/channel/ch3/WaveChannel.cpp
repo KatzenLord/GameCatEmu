@@ -72,6 +72,10 @@ void WaveChannel::writeRegister(int reg, uint8_t value, bool shouldExtraClock) {
     }
 }
 
+void WaveChannel::writeLengthOnly(uint8_t value) {
+    lengthCounter = 256 - value;
+}
+
 uint8_t WaveChannel::readRegister(int reg) const {
     switch (reg) {
         case 0: return regs[reg] | 0x7F;
